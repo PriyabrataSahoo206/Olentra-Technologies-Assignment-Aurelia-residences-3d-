@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0A0B0E;
+  --color-obsidian-elevated: #12141A;
+  --color-obsidian-surface: #181B22;
+  --color-champagne: #D4AF37;
+  --color-champagne-soft: #E5C96B;
+  --color-alabaster: #F5F5F0;
+  --color-alabaster-muted: #B8B5AD;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0A0B0E;
+    color: #F5F5F0;
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Refined dark obsidian scrollbars for drawers & modals */
+.aurelia-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.aurelia-scroll::-webkit-scrollbar-track {
+  background: rgba(10, 11, 14, 0.4);
+}
+.aurelia-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.35);
+  border-radius: 9999px;
+}
+.aurelia-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

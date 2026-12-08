@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia Residences",
+  "description": "Sculpted Glass & Skyward Living in the Heart of Hyderabad — Interactive 3D luxury real-estate showcase by Vanguard Architectural Developments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
