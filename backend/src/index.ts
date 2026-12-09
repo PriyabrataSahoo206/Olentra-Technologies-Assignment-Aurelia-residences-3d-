@@ -29,12 +29,18 @@ function extractEmailAddress(raw: string | undefined): string {
 }
 
 const PORT = Number(process.env.PORT || 4000);
-const FRONTEND_URL = cleanEnvValue(process.env.FRONTEND_URL) || 'http://localhost:3000';
-const SMTP_HOST = cleanEnvValue(process.env.SMTP_HOST) || 'smtp.gmail.com';
-const SMTP_PORT = Number(cleanEnvValue(process.env.SMTP_PORT) || 465);
+const RAW_FRONTEND_URL = cleanEnvValue(process.env.FRONTEND_URL || process.env.Frontend_URL);
+const ALLOWED_ORIGINS = RAW_FRONTEND_URL
+  ? RAW_FRONTEND_URL.split(',')
+      .map((u) => u.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  : [];
+
+const SMTP_HOST = cleanEnvValue(process.env.SMTP_HOST) || 'smtp.sendgrid.net';
+const SMTP_PORT = Number(cleanEnvValue(process.env.SMTP_PORT) || 587);
 const SMTP_USER = cleanEnvValue(process.env.SMTP_USER);
 const SMTP_PASS = cleanEnvValue(process.env.SMTP_PASS);
-const SMTP_FROM = cleanEnvValue(process.env.SMTP_FROM);
+const SMTP_FROM = cleanEnvValue(process.env.SMTP_FROM || process.env.SMTP_FORM);
 const SALES_RECEIVER_EMAIL =
   extractEmailAddress(process.env.SALES_RECEIVER_EMAIL) || extractEmailAddress(SMTP_USER);
 const SENDER_EMAIL =
@@ -103,15 +109,32 @@ const bookingSchema = t.Object({
 const app = new Elysia()
   .use(
     cors({
-      origin: FRONTEND_URL,
+      origin: (request) => {
+        const origin = request.headers.get('origin');
+        if (!origin) return true;
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes('*')) return true;
+        return (
+          ALLOWED_ORIGINS.includes(normalizedOrigin) ||
+          normalizedOrigin.endsWith('.vercel.app') ||
+          normalizedOrigin.startsWith('http://localhost:') ||
+          normalizedOrigin.startsWith('http://127.0.0.1:')
+        );
+      },
       methods: ['GET', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Accept'],
     })
   )
+  .get('/', () => ({
+    status: 'ok',
+    service: 'aurelia-residences-elysia-api',
+    endpoints: ['/health', '/api/bookings'],
+  }))
   .get('/health', () => ({
     status: 'ok',
     service: 'aurelia-residences-elysia-api',
     smtpConfigured,
+    allowedOrigins: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : ['*'],
     timestamp: new Date().toISOString(),
   }))
   .post(
@@ -218,6 +241,9 @@ const app = new Elysia()
     },
     { body: bookingSchema }
   )
-  .listen(PORT);
+  .listen({
+    port: PORT,
+    hostname: '0.0.0.0',
+  });
 
-console.log(`Aurelia Residences Elysia API listening on port ${app.server?.port}`);
+console.log(`Aurelia Residences Elysia API listening on http://0.0.0.0:${app.server?.port}`);
